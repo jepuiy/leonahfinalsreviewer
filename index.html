@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anatomy & Physiology Quiz</title>
+    <style>
+        /* Base styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --bg-color: #f5f5f5;
+            --text-color: #333;
+            --container-bg: white;
+            --border-color: #eee;
+            --option-border: #e0e0e0;
+            --option-hover: #f0f8ff;
+            --option-selected: #e1f5fe;
+            --correct-bg: #e8f5e9;
+            --correct-border: #4caf50;
+            --incorrect-bg: #ffebee;
+            --incorrect-border: #f44336;
+            --feedback-correct: #d4edda;
+            --feedback-correct-text: #155724;
+            --feedback-incorrect: #f8d7da;
+            --feedback-incorrect-text: #721c24;
+            --feedback-warning: #fff3cd;
+            --feedback-warning-text: #856404;
+            --keyword-bg: #fff9c4;
+            --chapter-header: #3498db;
+            --button-bg: #3498db;
+            --button-hover: #2980b9;
+            --score-bg: #e8f5e9;
+            --score-text: #2e7d32;
+            --toggle-bg: #ddd;
+            --toggle-slider: white;
+        }
+        
+        .dark-mode {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --container-bg: #1e1e1e;
+            --border-color: #333;
+            --option-border: #444;
+            --option-hover: #2a2a2a;
+            --option-selected: #2d3748;
+            --correct-bg: #1b5e20;
+            --correct-border: #4caf50;
+            --incorrect-bg: #b71c1c;
+            --incorrect-border: #f44336;
+            --feedback-correct: #1b5e20;
+            --feedback-correct-text: #c8e6c9;
+            --feedback-incorrect: #b71c1c;
+            --feedback-incorrect-text: #ffcdd2;
+            --feedback-warning: #5d4037;
+            --feedback-warning-text: #ffccbc;
+            --keyword-bg: #5d4037;
+            --chapter-header: #64b5f6;
+            --button-bg: #1976d2;
+            --button-hover: #1565c0;
+            --score-bg: #1b5e20;
+            --score-text: #c8e6c9;
+            --toggle-bg: #555;
+            --toggle-slider: #f1f1f1;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            padding: 15px;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .quiz-container {
+            background-color: var(--container-bg);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+            transition: background-color 0.3s;
+        }
+        
+        h1 {
+            color: var(--chapter-header);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+        
+        .chapter-header {
+            background-color: var(--chapter-header);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 25px 0 15px 0;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .question {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: var(--chapter-header);
+            margin-bottom: 10px;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+        }
+        
+        .options {
+            margin-left: 0;
+        }
+        
+        .option {
+            margin-bottom: 8px;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid var(--option-border);
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            background-color: var(--container-bg);
+        }
+        
+        .option:hover {
+            background-color: var(--option-hover);
+        }
+        
+        .option.selected {
+            background-color: var(--option-selected);
+            border-left: 4px solid var(--chapter-header);
+        }
+        
+        .correct {
+            background-color: var(--correct-bg);
+            border-left: 4px solid var(--correct-border);
+        }
+        
+        .incorrect {
+            background-color: var(--incorrect-bg);
+            border-left: 4px solid var(--incorrect-border);
+        }
+        
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        
+        .correct-answer {
+            background-color: var(--correct-bg);
+            color: var(--score-text);
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+        
+        .keyword {
+            background-color: var(--keyword-bg);
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+        
+        .score-container {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .score {
+            text-align: center;
+            font-size: clamp(1rem, 3vw, 1.1rem);
+            font-weight: bold;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background-color: var(--score-bg);
+            color: var(--score-text);
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        button {
+            background-color: var(--button-bg);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: clamp(1rem, 3vw, 1.1rem);
+            display: block;
+            margin: 20px auto;
+            transition: background-color 0.3s;
+            min-height: 44px;
+            width: 100%;
+            max-width: 200px;
+        }
+        
+        button:hover, button:focus {
+            background-color: var(--button-hover);
+            outline: none;
+        }
+        
+        /* Dark mode toggle */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: var(--toggle-slider);
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--button-bg);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .quiz-container {
+                padding: 15px;
+            }
+            
+            .option {
+                padding: 10px;
+            }
+            
+            .score-container {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .quiz-container {
+                padding: 10px;
+            }
+            
+            .option {
+                padding: 8px;
+            }
+        }
+        
+        /* iOS-specific optimizations */
+        @supports (-webkit-touch-callout: none) {
+            .option {
+                -webkit-touch-callout: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>Anatomy & Physiology Quiz</h1>
+        
+        <div class="theme-toggle">
+            <span>Light Mode</span>
+            <label class="switch">
+                <input type="checkbox" id="theme-toggle">
+                <span class="slider"></span>
+            </label>
+            <span>Dark Mode</span>
+        </div>
+        
+        <div class="score-container">
+            <div class="score">Blood: <span id="score-blood">0</span>/15</div>
+            <div class="score">Cardiovascular: <span id="score-cardiovascular">0</span>/15</div>
+            <div class="score">Lymphatic: <span id="score-lymphatic">0</span>/15</div>
+            <div class="score">Respiratory: <span id="score-respiratory">0</span>/15</div>
+            <div class="score">Digestive: <span id="score-digestive">0</span>/15</div>
+            <div class="score">Reproductive: <span id="score-reproductive">0</span>/15</div>
+        </div>
+        
+        <div id="quiz-questions">
+            <!-- Questions will be inserted here by JavaScript -->
+        </div>
+        
+        <button id="submit-btn">Submit All Answers</button>
+    </div>
+
+    <script>
+        // Quiz data organized by chapter
+        const quizData = {
+            blood: [
+                {
+                    question: "Which component of blood is primarily responsible for oxygen transport?",
+                    options: [
+                        "Platelets",
+                        "Leukocytes",
+                        "Erythrocytes",
+                        "Plasma"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Erythrocytes</span>, or red blood cells, contain hemoglobin which binds to oxygen for transport throughout the body."
+                },
+                {
+                    question: "What is the liquid matrix of blood called?",
+                    options: [
+                        "Serum",
+                        "Lymph",
+                        "Plasma",
+                        "Interstitial fluid"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Plasma</span> is the nonliving fluid matrix of blood in which formed elements are suspended."
+                },
+                {
+                    question: "Which organ produces most plasma proteins?",
+                    options: [
+                        "Spleen",
+                        "Kidneys",
+                        "Liver",
+                        "Bone marrow"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>liver</span> produces most plasma proteins, except for antibodies and protein-based hormones."
+                },
+                {
+                    question: "What is the term for a decrease in the oxygen-carrying ability of blood?",
+                    options: [
+                        "Polycythemia",
+                        "Leukopenia",
+                        "Anemia",
+                        "Thrombocytopenia"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Anemia</span> is a condition characterized by a decrease in the oxygen-carrying ability of blood."
+                },
+                {
+                    question: "Which white blood cells are most numerous and act as avid phagocytes?",
+                    options: [
+                        "Lymphocytes",
+                        "Monocytes",
+                        "Basophils",
+                        "Neutrophils"
+                    ],
+                    correct: 3,
+                    explanation: "<span class='keyword'>Neutrophils</span> are the most numerous white blood cells and function as phagocytes at sites of acute infection."
+                },
+                {
+                    question: "What is the function of platelets?",
+                    options: [
+                        "Oxygen transport",
+                        "Immune defense",
+                        "Blood clotting",
+                        "Nutrient transport"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Platelets</span> are cell fragments that play a crucial role in blood clotting."
+                },
+                {
+                    question: "Which blood cell lacks a nucleus when mature?",
+                    options: [
+                        "Lymphocyte",
+                        "Monocyte",
+                        "Erythrocyte",
+                        "Basophil"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Erythrocytes</span> (red blood cells) are anucleate, meaning they lack a nucleus when mature."
+                },
+                {
+                    question: "What is the hormone that stimulates red blood cell production?",
+                    options: [
+                        "Insulin",
+                        "Erythropoietin",
+                        "Thrombopoietin",
+                        "Calcitonin"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Erythropoietin</span> is produced primarily by the kidneys and stimulates red blood cell production in the bone marrow."
+                },
+                {
+                    question: "Which blood type is considered the universal donor?",
+                    options: [
+                        "Type A",
+                        "Type B",
+                        "Type AB",
+                        "Type O"
+                    ],
+                    correct: 3,
+                    explanation: "Type O negative blood is considered the <span class='keyword'>universal donor</span> for red blood cell transfusions because it lacks A, B, and Rh antigens."
+                },
+                {
+                    question: "What is the normal pH range of blood?",
+                    options: [
+                        "6.8-7.0",
+                        "7.0-7.2",
+                        "7.35-7.45",
+                        "7.5-7.7"
+                    ],
+                    correct: 2,
+                    explanation: "Blood has a slightly alkaline pH ranging from <span class='keyword'>7.35 to 7.45</span>, maintained by various buffer systems."
+                },
+                {
+                    question: "Which component of blood is responsible for defending against pathogens?",
+                    options: [
+                        "Erythrocytes",
+                        "Leukocytes",
+                        "Platelets",
+                        "Plasma"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Leukocytes</span> (white blood cells) are responsible for defending the body against pathogens and foreign substances."
+                },
+                {
+                    question: "What is the term for the stoppage of bleeding?",
+                    options: [
+                        "Hemolysis",
+                        "Hemostasis",
+                        "Hematopoiesis",
+                        "Hemoglobin"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Hemostasis</span> is the process that stops bleeding through vascular spasms, platelet plug formation, and coagulation."
+                },
+                {
+                    question: "Which vitamin is necessary for proper blood clotting?",
+                    options: [
+                        "Vitamin A",
+                        "Vitamin C",
+                        "Vitamin D",
+                        "Vitamin K"
+                    ],
+                    correct: 3,
+                    explanation: "<span class='keyword'>Vitamin K</span> is essential for the synthesis of several clotting factors in the liver."
+                },
+                {
+                    question: "What is the average blood volume in an adult?",
+                    options: [
+                        "2-3 liters",
+                        "5-6 liters",
+                        "8-9 liters",
+                        "10-12 liters"
+                    ],
+                    correct: 1,
+                    explanation: "The average adult has a blood volume of approximately <span class='keyword'>5-6 liters</span>, accounting for about 8% of body weight."
+                },
+                {
+                    question: "Which blood cells are involved in allergic reactions?",
+                    options: [
+                        "Neutrophils",
+                        "Eosinophils",
+                        "Basophils",
+                        "Lymphocytes"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Basophils</span> release histamine and other inflammatory chemicals during allergic reactions."
+                }
+            ],
+            cardiovascular: [
+                {
+                    question: "Which chamber of the heart has the thickest walls?",
+                    options: [
+                        "Right atrium",
+                        "Left atrium",
+                        "Right ventricle",
+                        "Left ventricle"
+                    ],
+                    correct: 3,
+                    explanation: "The <span class='keyword'>left ventricle</span> has the thickest walls because it pumps blood through the systemic circulation against higher resistance."
+                },
+                {
+                    question: "What is the pacemaker of the heart?",
+                    options: [
+                        "AV node",
+                        "SA node",
+                        "Bundle of His",
+                        "Purkinje fibers"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>SA node</span> (sinoatrial node) is the heart's natural pacemaker, initiating each heartbeat."
+                },
+                {
+                    question: "Which blood vessels have valves to prevent backflow?",
+                    options: [
+                        "Arteries",
+                        "Arterioles",
+                        "Capillaries",
+                        "Veins"
+                    ],
+                    correct: 3,
+                    explanation: "<span class='keyword'>Veins</span> contain valves to prevent backflow of blood, especially important in the limbs where blood flows against gravity."
+                },
+                {
+                    question: "What is the largest artery in the body?",
+                    options: [
+                        "Pulmonary artery",
+                        "Aorta",
+                        "Carotid artery",
+                        "Femoral artery"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>aorta</span> is the largest artery in the body, originating from the left ventricle and distributing oxygenated blood."
+                },
+                {
+                    question: "Which circuit carries blood from the heart to the lungs and back?",
+                    options: [
+                        "Systemic circuit",
+                        "Coronary circuit",
+                        "Hepatic circuit",
+                        "Pulmonary circuit"
+                    ],
+                    correct: 3,
+                    explanation: "The <span class='keyword'>pulmonary circuit</span> carries deoxygenated blood from the right ventricle to the lungs and returns oxygenated blood to the left atrium."
+                },
+                {
+                    question: "What is the term for high blood pressure?",
+                    options: [
+                        "Hypotension",
+                        "Hypertension",
+                        "Atherosclerosis",
+                        "Arteriosclerosis"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Hypertension</span> is the medical term for persistently high blood pressure."
+                },
+                {
+                    question: "Which blood vessels are the primary sites of nutrient and gas exchange?",
+                    options: [
+                        "Arteries",
+                        "Arterioles",
+                        "Capillaries",
+                        "Venules"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Capillaries</span> have thin walls that allow for efficient exchange of nutrients, gases, and wastes between blood and tissues."
+                },
+                {
+                    question: "Which blood vessel layer contains smooth muscle?",
+                    options: [
+                        "Tunica intima",
+                        "Tunica media",
+                        "Tunica externa",
+                        "Tunica adventitia"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>tunica media</span> contains smooth muscle that allows vessels to constrict or dilate, regulating blood flow and pressure."
+                },
+                {
+                    question: "What is the function of the coronary arteries?",
+                    options: [
+                        "Supply blood to the brain",
+                        "Supply blood to the heart muscle",
+                        "Drain blood from the heart",
+                        "Supply blood to the lungs"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Coronary arteries</span> supply oxygenated blood to the heart muscle itself."
+                },
+                {
+                    question: "Which part of the heart receives deoxygenated blood from the body?",
+                    options: [
+                        "Left atrium",
+                        "Right atrium",
+                        "Left ventricle",
+                        "Right ventricle"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>right atrium</span> receives deoxygenated blood from the body via the superior and inferior vena cava."
+                },
+                {
+                    question: "What is the term for the relaxation phase of the cardiac cycle?",
+                    options: [
+                        "Systole",
+                        "Diastole",
+                        "Contraction",
+                        "Repolarization"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Diastole</span> is the relaxation phase of the cardiac cycle when the heart chambers fill with blood."
+                },
+                {
+                    question: "Which component of the ECG represents ventricular depolarization?",
+                    options: [
+                        "P wave",
+                        "QRS complex",
+                        "T wave",
+                        "U wave"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>QRS complex</span> on an ECG represents ventricular depolarization (contraction)."
+                },
+                {
+                    question: "What is the term for an abnormally fast heart rate?",
+                    options: [
+                        "Bradycardia",
+                        "Tachycardia",
+                        "Fibrillation",
+                        "Arrhythmia"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Tachycardia</span> is an abnormally fast heart rate, typically over 100 beats per minute in adults."
+                },
+                {
+                    question: "Which blood pressure reading represents ventricular contraction?",
+                    options: [
+                        "Diastolic pressure",
+                        "Systolic pressure",
+                        "Mean arterial pressure",
+                        "Pulse pressure"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Systolic pressure</span> is the higher number in a blood pressure reading and represents the pressure during ventricular contraction."
+                },
+                {
+                    question: "Which blood vessels have the highest blood pressure?",
+                    options: [
+                        "Arteries",
+                        "Arterioles",
+                        "Capillaries",
+                        "Veins"
+                    ],
+                    correct: 0,
+                    explanation: "<span class='keyword'>Arteries</span> have the highest blood pressure as they receive blood directly from the heart's ventricles."
+                }
+            ],
+            lymphatic: [
+                {
+                    question: "What is the function of the lymphatic system?",
+                    options: [
+                        "Pump blood",
+                        "Produce hormones",
+                        "Return leaked fluid to blood",
+                        "Digest fats"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>lymphatic system</span> returns leaked plasma and proteins to the bloodstream and plays a role in immunity."
+                },
+                {
+                    question: "Which lymphoid organ filters blood and removes old red blood cells?",
+                    options: [
+                        "Thymus",
+                        "Spleen",
+                        "Tonsils",
+                        "Peyer's patches"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>spleen</span> filters blood, removes old red blood cells, and serves as a blood reservoir."
+                },
+                {
+                    question: "Where do T lymphocytes mature?",
+                    options: [
+                        "Bone marrow",
+                        "Spleen",
+                        "Thymus",
+                        "Liver"
+                    ],
+                    correct: 2,
+                    explanation: "T lymphocytes mature in the <span class='keyword'>thymus</span>, where they develop immunocompetence."
+                },
+                {
+                    question: "What type of immunity is provided by antibodies?",
+                    options: [
+                        "Cell-mediated immunity",
+                        "Humoral immunity",
+                        "Innate immunity",
+                        "Nonspecific immunity"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Humoral immunity</span> is antibody-mediated immunity provided by B lymphocytes."
+                },
+                {
+                    question: "Which cells produce antibodies?",
+                    options: [
+                        "T cells",
+                        "Plasma cells",
+                        "Macrophages",
+                        "Natural killer cells"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Plasma cells</span>, derived from B lymphocytes, produce and secrete antibodies."
+                },
+                {
+                    question: "What is the role of the lymphatic system in immunity?",
+                    options: [
+                        "Produce antibodies",
+                        "Filter lymph",
+                        "Produce T cells",
+                        "All of the above"
+                    ],
+                    correct: 3,
+                    explanation: "The <span class='keyword'>lymphatic system</span> plays multiple roles in immunity, including filtering lymph, housing lymphocytes, and facilitating immune responses."
+                },
+                {
+                    question: "Which cells are responsible for cell-mediated immunity?",
+                    options: [
+                        "B cells",
+                        "T cells",
+                        "Natural killer cells",
+                        "Macrophages"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>T cells</span> are responsible for cell-mediated immunity, directly attacking infected or abnormal cells."
+                },
+                {
+                    question: "What is the function of antibodies?",
+                    options: [
+                        "Engulf pathogens",
+                        "Produce cytokines",
+                        "Neutralize antigens",
+                        "All of the above"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Antibodies</span> neutralize antigens through various mechanisms including complement fixation, agglutination, and precipitation."
+                },
+                {
+                    question: "Which type of immunity is present at birth?",
+                    options: [
+                        "Active immunity",
+                        "Passive immunity",
+                        "Innate immunity",
+                        "Adaptive immunity"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Innate immunity</span> is present at birth and provides nonspecific defense against pathogens."
+                },
+                {
+                    question: "What is the role of helper T cells?",
+                    options: [
+                        "Directly kill infected cells",
+                        "Produce antibodies",
+                        "Activate other immune cells",
+                        "Engulf pathogens"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Helper T cells</span> activate and direct other immune cells, serving as 'managers' of the immune response."
+                },
+                {
+                    question: "Which lymphatic structure filters lymph?",
+                    options: [
+                        "Lymph nodes",
+                        "Thymus",
+                        "Spleen",
+                        "Tonsils"
+                    ],
+                    correct: 0,
+                    explanation: "<span class='keyword'>Lymph nodes</span> filter lymph as it passes through, removing pathogens, debris, and cancer cells."
+                },
+                {
+                    question: "What is the role of memory cells in immunity?",
+                    options: [
+                        "Produce antibodies immediately",
+                        "Engulf pathogens",
+                        "Provide rapid response upon reexposure",
+                        "Activate other immune cells"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Memory cells</span> provide immunological memory, enabling a faster and stronger response upon subsequent exposure to the same antigen."
+                },
+                {
+                    question: "Which antibody class is most abundant in blood plasma?",
+                    options: [
+                        "IgA",
+                        "IgD",
+                        "IgE",
+                        "IgG"
+                    ],
+                    correct: 3,
+                    explanation: "<span class='keyword'>IgG</span> is the most abundant antibody class in blood plasma, representing 75-85% of circulating antibodies."
+                },
+                {
+                    question: "What is the function of cytotoxic T cells?",
+                    options: [
+                        "Produce antibodies",
+                        "Activate B cells",
+                        "Kill infected cells",
+                        "Produce cytokines"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Cytotoxic T cells</span> directly kill virus-infected cells, cancer cells, and foreign graft cells."
+                },
+                {
+                    question: "What is the function of the spleen in the lymphatic system?",
+                    options: [
+                        "Filter lymph",
+                        "Produce T cells",
+                        "Filter blood and remove old RBCs",
+                        "Produce antibodies"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>spleen</span> filters blood, removes old and damaged red blood cells, and serves as a site for immune responses."
+                }
+            ],
+            respiratory: [
+                {
+                    question: "What is the primary function of the respiratory system?",
+                    options: [
+                        "Nutrient absorption",
+                        "Gas exchange",
+                        "Blood filtration",
+                        "Hormone production"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>respiratory system</span> facilitates gas exchange, loading oxygen into the blood and unloading carbon dioxide."
+                },
+                {
+                    question: "Where does gas exchange occur in the lungs?",
+                    options: [
+                        "Bronchi",
+                        "Alveoli",
+                        "Trachea",
+                        "Bronchioles"
+                    ],
+                    correct: 1,
+                    explanation: "Gas exchange occurs in the <span class='keyword'>alveoli</span>, tiny air sacs with thin walls surrounded by capillaries."
+                },
+                {
+                    question: "What is the main muscle responsible for breathing?",
+                    options: [
+                        "Intercostal muscles",
+                        "Diaphragm",
+                        "Abdominal muscles",
+                        "Pectoralis major"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>diaphragm</span> is the primary muscle of respiration, contracting during inhalation and relaxing during exhalation."
+                },
+                {
+                    question: "Which respiratory structure contains the vocal cords?",
+                    options: [
+                        "Pharynx",
+                        "Larynx",
+                        "Trachea",
+                        "Bronchus"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>larynx</span> (voice box) contains the vocal cords and is involved in voice production."
+                },
+                {
+                    question: "What is the function of surfactant in the lungs?",
+                    options: [
+                        "Kill bacteria",
+                        "Reduce surface tension",
+                        "Transport oxygen",
+                        "Produce mucus"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Surfactant</span> reduces surface tension in the alveoli, preventing their collapse during exhalation."
+                },
+                {
+                    question: "Which part of the brain controls breathing?",
+                    options: [
+                        "Cerebrum",
+                        "Cerebellum",
+                        "Medulla oblongata",
+                        "Hypothalamus"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>medulla oblongata</span> contains the respiratory centers that control the basic rhythm of breathing."
+                },
+                {
+                    question: "What is the function of the epiglottis?",
+                    options: [
+                        "Produce sound",
+                        "Warm air",
+                        "Prevent food from entering trachea",
+                        "Filter air"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>epiglottis</span> is a flap of tissue that covers the larynx during swallowing to prevent food from entering the trachea."
+                },
+                {
+                    question: "Which respiratory volume represents the amount of air inhaled during normal breathing?",
+                    options: [
+                        "Tidal volume",
+                        "Inspiratory reserve volume",
+                        "Expiratory reserve volume",
+                        "Residual volume"
+                    ],
+                    correct: 0,
+                    explanation: "<span class='keyword'>Tidal volume</span> is the amount of air inhaled or exhaled during normal, quiet breathing."
+                },
+                {
+                    question: "What is the primary function of the respiratory system?",
+                    options: [
+                        "Nutrient absorption",
+                        "Gas exchange",
+                        "Blood filtration",
+                        "Hormone production"
+                    ],
+                    correct: 1,
+                    explanation: "The primary function of the <span class='keyword'>respiratory system</span> is gas exchange - oxygen intake and carbon dioxide elimination."
+                },
+                {
+                    question: "Which structure warms and humidifies inhaled air?",
+                    options: [
+                        "Trachea",
+                        "Bronchi",
+                        "Nasal cavity",
+                        "Pharynx"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>nasal cavity</span> warms, humidifies, and filters inhaled air before it reaches the lungs."
+                },
+                {
+                    question: "What is the term for the windpipe?",
+                    options: [
+                        "Larynx",
+                        "Pharynx",
+                        "Trachea",
+                        "Bronchus"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>trachea</span>, or windpipe, connects the larynx to the bronchi and is lined with cilia to trap particles."
+                },
+                {
+                    question: "Which gas is primarily transported by hemoglobin in red blood cells?",
+                    options: [
+                        "Carbon dioxide",
+                        "Oxygen",
+                        "Nitrogen",
+                        "Carbon monoxide"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Oxygen</span> is primarily transported bound to hemoglobin in red blood cells."
+                },
+                {
+                    question: "What is the term for difficulty breathing?",
+                    options: [
+                        "Tachypnea",
+                        "Dyspnea",
+                        "Apnea",
+                        "Hyperpnea"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Dyspnea</span> is the medical term for difficult or labored breathing."
+                },
+                {
+                    question: "Which part of the respiratory system contains the vocal cords?",
+                    options: [
+                        "Pharynx",
+                        "Larynx",
+                        "Trachea",
+                        "Bronchi"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>larynx</span> houses the vocal cords and is involved in sound production."
+                },
+                {
+                    question: "What is the function of cilia in the respiratory tract?",
+                    options: [
+                        "Produce mucus",
+                        "Warm air",
+                        "Trap and move particles out",
+                        "Exchange gases"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Cilia</span> are hair-like structures that move mucus and trapped particles out of the respiratory tract."
+                }
+            ],
+            digestive: [
+                {
+                    question: "Which part of the digestive system is primarily responsible for nutrient absorption?",
+                    options: [
+                        "Stomach",
+                        "Small intestine",
+                        "Large intestine",
+                        "Esophagus"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>small intestine</span> is the primary site of nutrient absorption due to its large surface area with villi and microvilli."
+                },
+                {
+                    question: "What is the function of the stomach in digestion?",
+                    options: [
+                        "Absorb nutrients",
+                        "Produce bile",
+                        "Mechanical and chemical digestion",
+                        "Absorb water"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>stomach</span> performs both mechanical digestion through churning and chemical digestion through gastric juices."
+                },
+                {
+                    question: "Which organ produces bile?",
+                    options: [
+                        "Gallbladder",
+                        "Pancreas",
+                        "Liver",
+                        "Stomach"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>liver</span> produces bile, which is stored in the gallbladder and released into the small intestine to emulsify fats."
+                },
+                {
+                    question: "What is the primary function of the large intestine?",
+                    options: [
+                        "Nutrient absorption",
+                        "Water absorption",
+                        "Protein digestion",
+                        "Fat emulsification"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>large intestine</span> primarily absorbs water and electrolytes, forming solid feces from undigested material."
+                },
+                {
+                    question: "Which cells in the stomach produce hydrochloric acid?",
+                    options: [
+                        "Chief cells",
+                        "Parietal cells",
+                        "Goblet cells",
+                        "Enteroendocrine cells"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Parietal cells</span> in the gastric glands of the stomach produce hydrochloric acid."
+                },
+                {
+                    question: "What is the primary digestive enzyme in the stomach?",
+                    options: [
+                        "Amylase",
+                        "Lipase",
+                        "Pepsin",
+                        "Trypsin"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Pepsin</span> is the primary digestive enzyme in the stomach, breaking down proteins into smaller peptides."
+                },
+                {
+                    question: "Which organ produces insulin?",
+                    options: [
+                        "Liver",
+                        "Pancreas",
+                        "Gallbladder",
+                        "Small intestine"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>pancreas</span> produces insulin in the beta cells of the islets of Langerhans."
+                },
+                {
+                    question: "What is the function of the gallbladder?",
+                    options: [
+                        "Produce bile",
+                        "Store bile",
+                        "Produce digestive enzymes",
+                        "Absorb nutrients"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>gallbladder</span> stores and concentrates bile produced by the liver, releasing it into the small intestine when needed for fat digestion."
+                },
+                {
+                    question: "Which part of the digestive system produces the most digestive enzymes?",
+                    options: [
+                        "Stomach",
+                        "Liver",
+                        "Pancreas",
+                        "Small intestine"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>pancreas</span> produces the broadest array of digestive enzymes, including proteases, lipases, and amylases."
+                },
+                {
+                    question: "What is the function of villi in the small intestine?",
+                    options: [
+                        "Produce enzymes",
+                        "Increase surface area",
+                        "Produce mucus",
+                        "Neutralize acid"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Villi</span> are fingerlike projections that greatly increase the surface area of the small intestine for nutrient absorption."
+                },
+                {
+                    question: "Which hormone stimulates gastric juice secretion?",
+                    options: [
+                        "Insulin",
+                        "Gastrin",
+                        "Secretin",
+                        "Cholecystokinin"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Gastrin</span> is a hormone that stimulates the secretion of gastric juice in the stomach."
+                },
+                {
+                    question: "What is the function of the hepatic portal system?",
+                    options: [
+                        "Supply blood to the liver",
+                        "Drain blood from the liver",
+                        "Transport blood from digestive organs to liver",
+                        "Transport blood from liver to heart"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>hepatic portal system</span> transports blood from the digestive organs to the liver for processing before it enters the systemic circulation."
+                },
+                {
+                    question: "Which part of the digestive system is responsible for water absorption?",
+                    options: [
+                        "Stomach",
+                        "Small intestine",
+                        "Large intestine",
+                        "Esophagus"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>large intestine</span> is primarily responsible for water absorption and formation of feces."
+                },
+                {
+                    question: "What is the term for the wave-like muscle contractions that move food through the digestive tract?",
+                    options: [
+                        "Segmentation",
+                        "Peristalsis",
+                        "Mastication",
+                        "Deglutition"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Peristalsis</span> is the wave-like muscle contractions that propel food through the digestive tract."
+                },
+                {
+                    question: "Which enzyme begins carbohydrate digestion in the mouth?",
+                    options: [
+                        "Pepsin",
+                        "Amylase",
+                        "Lipase",
+                        "Trypsin"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Amylase</span> in saliva begins the digestion of carbohydrates in the mouth."
+                }
+            ],
+            reproductive: [
+                {
+                    question: "What is the function of the reproductive system?",
+                    options: [
+                        "Gas exchange",
+                        "Nutrient absorption",
+                        "Produce offspring",
+                        "Filter blood"
+                    ],
+                    correct: 2,
+                    explanation: "The primary function of the <span class='keyword'>reproductive system</span> is to produce offspring through the production of gametes and facilitation of fertilization."
+                },
+                {
+                    question: "Where does fertilization typically occur in the female reproductive system?",
+                    options: [
+                        "Uterus",
+                        "Ovary",
+                        "Vagina",
+                        "Fallopian tube"
+                    ],
+                    correct: 3,
+                    explanation: "Fertilization typically occurs in the <span class='keyword'>fallopian tubes</span>, where sperm meets the egg."
+                },
+                {
+                    question: "Which hormone is primarily responsible for male secondary sexual characteristics?",
+                    options: [
+                        "Estrogen",
+                        "Progesterone",
+                        "Testosterone",
+                        "Follicle-stimulating hormone"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Testosterone</span> is the primary male sex hormone responsible for the development of male secondary sexual characteristics."
+                },
+                {
+                    question: "What is the function of the placenta during pregnancy?",
+                    options: [
+                        "Produce estrogen",
+                        "Exchange nutrients and wastes",
+                        "Protect the fetus",
+                        "Produce amniotic fluid"
+                    ],
+                    correct: 1,
+                    explanation: "The <span class='keyword'>placenta</span> facilitates the exchange of nutrients, oxygen, and wastes between the maternal and fetal circulatory systems."
+                },
+                {
+                    question: "Where does sperm production occur in the male reproductive system?",
+                    options: [
+                        "Prostate gland",
+                        "Seminal vesicles",
+                        "Testes",
+                        "Epididymis"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Spermatogenesis</span> (sperm production) occurs in the seminiferous tubules of the testes."
+                },
+                {
+                    question: "What is the function of the uterus?",
+                    options: [
+                        "Produce eggs",
+                        "Site of fertilization",
+                        "Site of implantation and fetal development",
+                        "Produce estrogen"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>uterus</span> provides the site for implantation of the fertilized egg and subsequent fetal development."
+                },
+                {
+                    question: "Which hormone regulates the menstrual cycle?",
+                    options: [
+                        "Insulin",
+                        "Thyroxine",
+                        "Estrogen and progesterone",
+                        "Testosterone"
+                    ],
+                    correct: 2,
+                    explanation: "<span class='keyword'>Estrogen and progesterone</span> are the primary hormones that regulate the menstrual cycle in females."
+                },
+                {
+                    question: "What is the term for the process of egg formation?",
+                    options: [
+                        "Spermatogenesis",
+                        "Oogenesis",
+                        "Gametogenesis",
+                        "Fertilization"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Oogenesis</span> is the process of egg (ovum) formation in the ovaries."
+                },
+                {
+                    question: "Which structure connects the ovary to the uterus?",
+                    options: [
+                        "Vagina",
+                        "Cervix",
+                        "Fallopian tube",
+                        "Urethra"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>fallopian tubes</span> (oviducts) connect the ovaries to the uterus and are the site of fertilization."
+                },
+                {
+                    question: "What is the role of the prostate gland?",
+                    options: [
+                        "Produce sperm",
+                        "Produce testosterone",
+                        "Produce seminal fluid",
+                        "Store urine"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>prostate gland</span> produces a milky fluid that forms part of semen and helps activate sperm."
+                },
+                {
+                    question: "What is the function of the seminal vesicles?",
+                    options: [
+                        "Produce sperm",
+                        "Store sperm",
+                        "Produce fructose-rich fluid",
+                        "Produce testosterone"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>seminal vesicles</span> produce a fructose-rich fluid that provides energy for sperm and constitutes about 60% of semen volume."
+                },
+                {
+                    question: "Where does implantation of the fertilized egg occur?",
+                    options: [
+                        "Ovary",
+                        "Fallopian tube",
+                        "Uterus",
+                        "Vagina"
+                    ],
+                    correct: 2,
+                    explanation: "Implantation of the fertilized egg (blastocyst) occurs in the <span class='keyword'>endometrium</span> of the uterus."
+                },
+                {
+                    question: "Which hormone is responsible for maintaining pregnancy?",
+                    options: [
+                        "Estrogen",
+                        "Progesterone",
+                        "Follicle-stimulating hormone",
+                        "Luteinizing hormone"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Progesterone</span> is essential for maintaining pregnancy by preparing and maintaining the uterine lining."
+                },
+                {
+                    question: "What is the term for the first menstrual period?",
+                    options: [
+                        "Menopause",
+                        "Menarche",
+                        "Ovulation",
+                        "Fertilization"
+                    ],
+                    correct: 1,
+                    explanation: "<span class='keyword'>Menarche</span> is the term for the first menstrual period, typically occurring during puberty."
+                },
+                {
+                    question: "Which structure produces testosterone in the male?",
+                    options: [
+                        "Seminal vesicles",
+                        "Prostate gland",
+                        "Testes",
+                        "Epididymis"
+                    ],
+                    correct: 2,
+                    explanation: "The <span class='keyword'>testes</span> produce testosterone in the Leydig (interstitial) cells."
+                }
+            ]
+        };
+
+        // Initialize quiz
+        let currentScores = {
+            blood: 0,
+            cardiovascular: 0,
+            lymphatic: 0,
+            respiratory: 0,
+            digestive: 0,
+            reproductive: 0
+        };
+        
+        const quizContainer = document.getElementById('quiz-questions');
+        const submitButton = document.getElementById('submit-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+
+        // Create quiz questions organized by chapter
+        Object.keys(quizData).forEach(chapter => {
+            // Add chapter header
+            const chapterHeader = document.createElement('div');
+            chapterHeader.className = 'chapter-header';
+            chapterHeader.textContent = chapter.charAt(0).toUpperCase() + chapter.slice(1) + ' System';
+            quizContainer.appendChild(chapterHeader);
+            
+            // Add questions for this chapter
+            quizData[chapter].forEach((item, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.id = `${chapter}-question-${index}`;
+                questionDiv.dataset.chapter = chapter;
+                
+                const questionNumber = document.createElement('div');
+                questionNumber.className = 'question-number';
+                questionNumber.textContent = `Question ${index + 1}: ${item.question}`;
+                
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                item.options.forEach((option, optionIndex) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.textContent = option;
+                    optionDiv.dataset.index = optionIndex;
+                    optionDiv.setAttribute('role', 'button');
+                    optionDiv.setAttribute('tabindex', '0');
+                    optionDiv.setAttribute('aria-label', `Option ${optionIndex + 1}: ${option}`);
+                    
+                    // Add click and keyboard event listeners
+                    optionDiv.addEventListener('click', () => selectOption(chapter, index, optionIndex));
+                    optionDiv.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            selectOption(chapter, index, optionIndex);
+                        }
+                    });
+                    
+                    optionsDiv.appendChild(optionDiv);
+                });
+                
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = 'feedback';
+                feedbackDiv.id = `${chapter}-feedback-${index}`;
+                feedbackDiv.setAttribute('aria-live', 'polite');
+                
+                const correctAnswerDiv = document.createElement('div');
+                correctAnswerDiv.className = 'correct-answer';
+                correctAnswerDiv.id = `${chapter}-correct-answer-${index}`;
+                correctAnswerDiv.innerHTML = item.explanation;
+                
+                questionDiv.appendChild(questionNumber);
+                questionDiv.appendChild(optionsDiv);
+                questionDiv.appendChild(feedbackDiv);
+                questionDiv.appendChild(correctAnswerDiv);
+                
+                quizContainer.appendChild(questionDiv);
+            });
+        });
+
+        // Function to handle option selection
+        function selectOption(chapter, questionIndex, optionIndex) {
+            const questionDiv = document.getElementById(`${chapter}-question-${questionIndex}`);
+            const options = questionDiv.querySelectorAll('.option');
+            
+            // Remove selected class from all options in this question
+            options.forEach(option => {
+                option.classList.remove('selected');
+                option.setAttribute('aria-selected', 'false');
+            });
+            
+            // Add selected class to clicked option
+            options[optionIndex].classList.add('selected');
+            options[optionIndex].setAttribute('aria-selected', 'true');
+            
+            // Store the selected answer
+            quizData[chapter][questionIndex].selected = optionIndex;
+        }
+
+        // Function to check answers
+        function checkAnswers() {
+            // Reset scores
+            Object.keys(currentScores).forEach(chapter => {
+                currentScores[chapter] = 0;
+            });
+            
+            // Check answers for each chapter
+            Object.keys(quizData).forEach(chapter => {
+                quizData[chapter].forEach((item, index) => {
+                    const questionDiv = document.getElementById(`${chapter}-question-${index}`);
+                    const options = questionDiv.querySelectorAll('.option');
+                    const feedbackDiv = document.getElementById(`${chapter}-feedback-${index}`);
+                    const correctAnswerDiv = document.getElementById(`${chapter}-correct-answer-${index}`);
+                    
+                    // Reset styling
+                    options.forEach(option => {
+                        option.classList.remove('correct', 'incorrect');
+                    });
+                    
+                    // Check if answer was selected
+                    if (item.selected === undefined) {
+                        feedbackDiv.textContent = "You didn't select an answer.";
+                        feedbackDiv.style.display = 'block';
+                        feedbackDiv.style.backgroundColor = 'var(--feedback-warning)';
+                        feedbackDiv.style.color = 'var(--feedback-warning-text)';
+                        correctAnswerDiv.style.display = 'block';
+                        return;
+                    }
+                    
+                    // Check if answer is correct
+                    if (item.selected === item.correct) {
+                        options[item.selected].classList.add('correct');
+                        feedbackDiv.textContent = "Correct!";
+                        feedbackDiv.style.display = 'block';
+                        feedbackDiv.style.backgroundColor = 'var(--feedback-correct)';
+                        feedbackDiv.style.color = 'var(--feedback-correct-text)';
+                        currentScores[chapter]++;
+                    } else {
+                        options[item.selected].classList.add('incorrect');
+                        options[item.correct].classList.add('correct');
+                        feedbackDiv.textContent = "Incorrect. The correct answer is highlighted in green.";
+                        feedbackDiv.style.display = 'block';
+                        feedbackDiv.style.backgroundColor = 'var(--feedback-incorrect)';
+                        feedbackDiv.style.color = 'var(--feedback-incorrect-text)';
+                        correctAnswerDiv.style.display = 'block';
+                    }
+                });
+            });
+            
+            // Update scores
+            Object.keys(currentScores).forEach(chapter => {
+                document.getElementById(`score-${chapter}`).textContent = currentScores[chapter];
+            });
+            
+            // Announce score to screen readers
+            const scoreAnnouncement = document.createElement('div');
+            scoreAnnouncement.setAttribute('aria-live', 'polite');
+            scoreAnnouncement.setAttribute('aria-atomic', 'true');
+            scoreAnnouncement.style.position = 'absolute';
+            scoreAnnouncement.style.left = '-10000px';
+            
+            let scoreText = "Quiz completed. Your scores are: ";
+            Object.keys(currentScores).forEach(chapter => {
+                scoreText += `${chapter}: ${currentScores[chapter]} out of 15. `;
+            });
+            
+            scoreAnnouncement.textContent = scoreText;
+            document.body.appendChild(scoreAnnouncement);
+            
+            // Remove announcement after a short delay
+            setTimeout(() => {
+                document.body.removeChild(scoreAnnouncement);
+            }, 5000);
+            
+            // Scroll to top to see scores
+            window.scrollTo(0, 0);
+        }
+
+        // Add event listener to submit button
+        submitButton.addEventListener('click', checkAnswers);
+        submitButton.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                checkAnswers();
+            }
+        });
+
+        // Dark mode toggle functionality
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        });
+
+        // Check for user's preferred color scheme
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            themeToggle.checked = true;
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+</body>
+</html>
